@@ -7,8 +7,13 @@
     skipTargetScript: true,
     showOriginalOnHover: true,
     showFloatingButton: true,
-    translateAttributes: true
+    translateAttributes: true,
+    uiLang: "en"
   };
+
+  function tr(en, ru) {
+    return settings.uiLang === "ru" ? ru : en;
+  }
 
   // Re-injection / settings update guard
   if (window.__satDesktopLoaded) {
@@ -362,19 +367,19 @@
 
     if (lastError) {
       pillEl.classList.add("sat-error");
-      pillLabelEl.textContent = "Ошибка (повторить)";
-      pillEl.title = `${lastError}\nНажмите, чтобы повторить перевод`;
+      pillLabelEl.textContent = tr("Error (retry)", "Ошибка (повторить)");
+      pillEl.title = `${lastError}\n${tr("Click to retry translation", "Нажмите, чтобы повторить перевод")}`;
     } else if (isTranslating) {
       pillEl.classList.add("sat-loading");
-      pillLabelEl.textContent = `Перевод... (${translatedCount})`;
-      pillEl.title = "Нажмите, чтобы остановить и вернуть оригинал";
+      pillLabelEl.textContent = `${tr("Translating...", "Перевод...")} (${translatedCount})`;
+      pillEl.title = tr("Click to stop and restore original", "Нажмите, чтобы остановить и вернуть оригинал");
     } else if (isTranslatedMode) {
       pillEl.classList.add("sat-active");
       pillLabelEl.textContent = `${langUpper} • ${translatedCount}`;
-      pillEl.title = "Нажмите, чтобы вернуть оригинал";
+      pillEl.title = tr("Click to restore original", "Нажмите, чтобы вернуть оригинал");
     } else {
-      pillLabelEl.textContent = `Перевести → ${langUpper}`;
-      pillEl.title = "Нажмите, чтобы перевести страницу Steam";
+      pillLabelEl.textContent = `${tr("Translate", "Перевести")} → ${langUpper}`;
+      pillEl.title = tr("Click to translate this Steam page", "Нажмите, чтобы перевести страницу Steam");
     }
   }
 
@@ -412,7 +417,7 @@
           const cleanOrig = origText.trim();
           if (cleanOrig.length > 0 && cleanOrig.length <= 500) {
             const existing = addedTitleElements.has(parent) ? parent.getAttribute("title") : "";
-            const nextTitle = existing ? `${existing}\n${cleanOrig}` : `Оригинал: ${cleanOrig}`;
+            const nextTitle = existing ? `${existing}\n${cleanOrig}` : `${tr("Original", "Оригинал")}: ${cleanOrig}`;
             parent.setAttribute("title", nextTitle.slice(0, 600));
             addedTitleElements.add(parent);
           }
