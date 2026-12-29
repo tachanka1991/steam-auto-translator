@@ -10,8 +10,10 @@ from __future__ import annotations
 import base64
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
+import ctypes
 import hashlib
 import json
+import locale
 import os
 from pathlib import Path
 import re
@@ -35,16 +37,37 @@ SETTINGS_PATH = APP_DIR / "settings.json"
 CACHE_PATH = APP_DIR / "cache.json"
 INJECTED_JS_PATH = APP_DIR / "injected.js"
 
+def detect_default_ui_lang() -> str:
+    """Return 'ru' on Russian/Ukrainian Windows UI locales, 'en' everywhere else."""
+    try:
+        if os.name == "nt":
+            lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+            primary = lang_id & 0x3FF
+            if primary in (0x19, 0x22, 0x23):  # ru, uk, be
+                return "ru"
+            return "en"
+    except Exception:
+        pass
+    try:
+        loc = (locale.getdefaultlocale()[0] or "").lower()
+        if loc.startswith(("ru", "uk", "be")):
+            return "ru"
+    except Exception:
+        pass
+    return "en"
+
+
 DEFAULT_SETTINGS: Dict[str, Any] = {
     "enabled": True,
     "autoTranslate": True,
-    "targetLang": "ru",
+    "targetLang": "ru" if detect_default_ui_lang() == "ru" else "en",
     "sourceLang": "auto",
     "skipTargetScript": True,
     "showOriginalOnHover": True,
     "showFloatingButton": True,
     "translateAttributes": True,
     "includeClientUI": False,
+    "uiLang": detect_default_ui_lang(),
     "cdpPort": 8080,
 }
 
@@ -741,6 +764,7 @@ class SteamCDPManager:
                     "showOriginalOnHover",
                     "showFloatingButton",
                     "translateAttributes",
+                    "uiLang",
                 )
             }
         return f"window.__satInitSettings = {json.dumps(cfg, ensure_ascii=False)};\n{self._injected_js}"
@@ -872,6 +896,7 @@ class SteamCDPManager:
                     "showOriginalOnHover",
                     "showFloatingButton",
                     "translateAttributes",
+                    "uiLang",
                 )
             },
             ensure_ascii=False,
